@@ -1,44 +1,46 @@
 # Pleco
 
+English | [简体中文](README.zh-CN.md)
+
 ```
      ▄███▄
      ▄▄▄██▀ ▀██▄▄▄    ▄█
    ▄██▀▄  ▀▀  ▄▀██▄ ▄██▀
    ▀█████████████████▀
      ▀███▀
-       └─ PLECO · 专啃垃圾
+       └─ PLECO · eats your junk
 ```
 
-> 清道夫鱼（Pleco），水族箱里的清洁工。这个工具也一样——专啃你磁盘里的缓存和垃圾。
+> The pleco (suckermouth catfish) is the cleanup crew of an aquarium. This tool does the same job — quietly eating the caches and junk off your disk.
 
-**Pleco** 是一个用 Rust 编写的 macOS / Linux 终端清理工具（TUI），像清道夫鱼一样安静地清理系统垃圾。
+**Pleco** is a terminal cleaner (TUI) for macOS / Linux written in Rust. It nibbles away system junk like a pleco cleaning a tank.
 
-## 功能
+## Features
 
-- **分析页**：磁盘容量总览、Home 目录占用排行（占比条）、大文件 Top 10（>100 MB）
-- **清理页**：可勾选的清理项列表，后台扫描各项大小，实时进度条
-- **预览模式**：默认只统计不删除（dry-run），确认无误后再真实清理
-- **7 套内置主题**：Dark / Light / Dracula / Nord / Gruvbox / Catppuccin (Mocha) / ANSI-16 兼容，`t` 键实时预览切换，自动保存
-- **平台逻辑分离**：macOS 与 Linux 清理项各自独立实现，编译期选择
+- **Analyze tab**: disk usage overview, home directory ranking with proportion bars, top 10 large files (>100 MB)
+- **Clean tab**: checkable cleanup targets, background size scanning, live progress bar
+- **Preview mode**: dry-run by default — count only, delete nothing until you confirm
+- **7 built-in themes**: Dark / Light / Dracula / Nord / Gruvbox / Catppuccin (Mocha) / ANSI-16 fallback; live preview with `t`, auto-saved
+- **Separate platform logic**: macOS and Linux cleanup targets are implemented independently and selected at compile time
 
-## 安全设计
+## Safety
 
-- 白名单删除：只触碰明确列出的缓存目录，绝不删除目录本身
-- 默认跳过 24 小时内修改过的文件
-- 不跟随符号链接
-- 单文件失败只记录、不中断；`Esc` 可随时取消
-- sudo 项（apt/dnf/pacman/journal）默认不勾选，需显式开启
+- Whitelist deletion: only touches explicitly listed cache directories, never removes the directories themselves
+- Skips files modified within the last 24 hours by default
+- Never follows symlinks
+- Per-file failures are logged, not fatal; `Esc` cancels at any time
+- sudo targets (apt/dnf/pacman/journal) are unchecked by default and must be enabled explicitly
 
-## 安装
+## Install
 
-**Homebrew（macOS / Linuxbrew）**：
+**Homebrew (macOS / Linuxbrew)**:
 
 ```bash
 brew tap c0ptr/pleco https://github.com/c0ptr/Pleco
 brew install c0ptr/pleco/pleco
 ```
 
-**从源码构建**：
+**Build from source**:
 
 ```bash
 git clone https://github.com/c0ptr/Pleco.git
@@ -47,35 +49,35 @@ cargo build --release
 ./target/release/pleco
 ```
 
-需要 Rust 1.75+。macOS 上也可以双击 `pleco.command` 启动。
+Requires Rust 1.75+. On macOS you can also double-click `pleco.command` to launch.
 
-## 使用
+## Usage
 
-| 按键 | 功能 |
+| Key | Action |
 |---|---|
-| `1` / `2` / `Tab` | 切换 分析 / 清理 页 |
-| `↑↓` / `j` `k` | 移动光标 |
-| `Space` | 勾选 / 取消清理项 |
-| `a` | 全选安全项 |
-| `Enter` | 执行清理（弹确认框） |
-| `d` | 切换预览 / 真实删除 |
-| `r` | 重新扫描 |
-| `t` | 选择主题 |
-| `?` | 帮助 |
-| `Esc` | 关闭弹窗 / 取消清理 |
-| `q` / `Ctrl+C` | 退出 |
+| `1` / `2` / `Tab` | Switch Analyze / Clean tab |
+| `↑↓` / `j` `k` | Move cursor |
+| `Space` | Toggle a cleanup target |
+| `a` | Select all safe targets |
+| `Enter` | Run cleanup (confirmation dialog) |
+| `d` | Toggle preview / real deletion |
+| `r` | Rescan |
+| `t` | Theme picker |
+| `?` | Help |
+| `Esc` | Close dialog / cancel cleanup |
+| `q` / `Ctrl+C` | Quit |
 
-命令行参数：`pleco --theme <名称>`、`--help`、`--version`。
+CLI flags: `pleco --theme <name>`, `--help`, `--version`.
 
-## 清理项
+## Cleanup targets
 
-**macOS**：用户缓存、用户日志、废纸篓、Xcode DerivedData、Xcode DeviceSupport、Homebrew 缓存、npm / pip / Cargo 缓存
+**macOS**: user caches, user logs, Trash, Xcode DerivedData, Xcode DeviceSupport, Homebrew cache, npm / pip / Cargo caches
 
-**Linux**：用户缓存、回收站、/tmp 陈旧文件（仅本人文件且 7 天未访问）、apt / dnf / pacman 缓存（sudo）、journal 日志收缩（sudo）、npm / pip / Cargo 缓存
+**Linux**: user caches, trash, stale /tmp files (own files, untouched for 7 days), apt / dnf / pacman caches (sudo), journal log vacuum (sudo), npm / pip / Cargo caches
 
-## 配置
+## Configuration
 
-`~/.config/pleco/config.toml`：
+`~/.config/pleco/config.toml`:
 
 ```toml
 theme = "Catppuccin"
@@ -83,13 +85,13 @@ dry_run = true
 skip_recent_hours = 24
 ```
 
-## 开发
+## Development
 
 ```bash
-cargo test                              # 单元测试 + 无头 TUI 集成测试
-cargo check --target x86_64-unknown-linux-gnu   # Linux 交叉检查
+cargo test                                      # unit tests + headless TUI integration tests
+cargo check --target x86_64-unknown-linux-gnu   # Linux cross-check
 ```
 
-## 作者
+## Author
 
 **c0ptr** · <https://github.com/c0ptr/Pleco>
