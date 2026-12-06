@@ -3,6 +3,7 @@
 mod analyze;
 mod clean;
 mod modal;
+mod splash;
 
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Modifier, Style};
@@ -20,6 +21,10 @@ pub fn draw(f: &mut Frame, app: &App) {
         Block::default().style(Style::default().bg(theme.bg).fg(theme.fg)),
         area,
     );
+    if app.splash {
+        splash::draw(f, app);
+        return;
+    }
     if area.width < 40 || area.height < 12 {
         f.render_widget(
             Paragraph::new("终端窗口太小，请放大后重试").style(Style::default().fg(theme.warning)),

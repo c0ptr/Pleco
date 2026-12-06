@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 use crate::analyzer::{self, DirSize, DiskInfo, LargeFile};
 use crate::cleaner::{self, CleanOptions, CleanTarget, Progress, Risk};
 use crate::config::Config;
+use crate::history::{self, Stats as HistoryStats};
 use crate::theme::{self, Theme, THEMES};
 
 /// 后台线程 → UI 的消息。
@@ -26,6 +27,7 @@ pub enum BgMsg {
     CleanTargetDone { id: usize, freed: u64, failed: u64 },
     CleanFinished {
         freed: u64,
+        files: u64,
         failed: u64,
         dry_run: bool,
         cancelled: bool,
@@ -77,6 +79,8 @@ pub struct CleanProgressInfo {
 }
 
 pub struct App {
+    /// 启动页：任意键进入主界面
+    pub splash: bool,
     pub tab: Tab,
     pub theme_idx: usize,
     pub config: Config,
@@ -89,6 +93,7 @@ pub struct App {
     pub analyze_done: bool,
     pub analyze_progress: (usize, usize),
     pub analyze_cursor: usize,
+    pub history: HistoryStats,
 
     // 清理页
     pub targets: Vec<TargetState>,
@@ -114,6 +119,7 @@ impl App {
         let theme_idx = theme::find(&config.theme).unwrap_or(0);
         let dry_run = config.dry_run;
         let app = Self {
+            splash: true,
             tab: Tab::Analyze,
             theme_idx,
             config,
@@ -124,6 +130,7 @@ impl App {
             analyze_done: false,
             analyze_progress: (0, 0),
             analyze_cursor: 0,
+            history: history::stats(&history::load()),
             targets: Vec::new(),
             clean_cursor: 0,
             scan_done: false,
@@ -309,6 +316,7 @@ impl App {
             let provider = cleaner::current();
             let mut freed_total = 0u64;
             let mut failed_total = 0u64;
+            let mut files_total = 0u64;
             let mut errors: Vec<String> = Vec::new();
             for (t, size) in &selected {
                 if cancel.load(Ordering::Relaxed) {
@@ -322,6 +330,7 @@ impl App {
                 let out = provider.clean(t, &opts, *size, &mut cb);
                 freed_total += out.freed;
                 failed_total += out.failed;
+                files_total += out.files;
                 errors.extend(out.errors);
                 let _ = tx.send(BgMsg::CleanTargetDone {
                     id: t.id,
@@ -332,6 +341,7 @@ impl App {
             errors.truncate(20);
             let _ = tx.send(BgMsg::CleanFinished {
                 freed: freed_total,
+                files: files_total,
                 failed: failed_total,
                 dry_run,
                 cancelled: cancel.load(Ordering::Relaxed),
@@ -424,9 +434,13 @@ impl App {
                 self.clean_done_freed += freed;
                 self.clean_progress = None;
             }
-            BgMsg::CleanFinished { freed, failed, dry_run, cancelled, errors } => {
+            BgMsg::CleanFinished { freed, files, failed, dry_run, cancelled, errors } => {
                 self.cleaning = false;
                 self.clean_progress = None;
+                if !dry_run && !cancelled {
+                    history::append(freed, files, false);
+                    self.history = history::stats(&history::load());
+                }
                 self.modal = Modal::Report { freed, failed, dry_run, cancelled, errors };
             }
         }

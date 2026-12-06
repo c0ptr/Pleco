@@ -17,9 +17,12 @@
 
 ## 功能
 
+- **启动页**：启动时显示 PLECO ASCII 横幅与实时扫描进度，按任意键进入主界面
 - **分析页**：磁盘容量总览、Home 目录占用排行（占比条）、大文件 Top 10（>100 MB）
+- **清理仪表盘**：累计释放空间、清理次数、上次清理时间，以及近 8 次真实清理的 braille 趋势图
 - **清理页**：可勾选的清理项列表，后台扫描各项大小，实时进度条
 - **预览模式**：默认只统计不删除（dry-run），确认无误后再真实清理
+- **清理历史**：每次真实清理追加记录到 `~/.local/share/pleco/history.jsonl`，预览模式不计入统计
 - **7 套内置主题**：Dark / Light / Dracula / Nord / Gruvbox / Catppuccin (Mocha) / ANSI-16 兼容，`t` 键实时预览切换，自动保存
 - **平台逻辑分离**：macOS 与 Linux 清理项各自独立实现，编译期选择
 
@@ -53,6 +56,8 @@ cargo build --release
 
 ## 使用
 
+启动时先显示启动页（扫描进度），按任意键进入主界面。
+
 | 按键 | 功能 |
 |---|---|
 | `1` / `2` / `Tab` | 切换 分析 / 清理 页 |
@@ -84,6 +89,8 @@ theme = "Catppuccin"
 dry_run = true
 skip_recent_hours = 24
 ```
+
+清理历史保存在 `~/.local/share/pleco/history.jsonl`（JSONL，每行一条记录）。
 
 ## 开发
 

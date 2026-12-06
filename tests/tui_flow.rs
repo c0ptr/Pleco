@@ -17,6 +17,15 @@ fn kc(code: KeyCode) -> KeyEvent {
     KeyEvent::new(code, KeyModifiers::NONE)
 }
 
+/// 创建应用并按任意键跳过启动页。
+fn new_app() -> App {
+    let mut app = App::new(Config::default());
+    assert!(app.splash, "启动应显示 splash");
+    handle_key(&mut app, kc(KeyCode::Enter));
+    assert!(!app.splash, "任意键应跳过 splash");
+    app
+}
+
 /// 持续处理后台消息直到条件满足或超时。
 fn wait_until(app: &mut App, pred: impl Fn(&App) -> bool, timeout: Duration) -> bool {
     let start = Instant::now();
@@ -52,7 +61,7 @@ fn render(app: &App) -> String {
 
 #[test]
 fn startup_scan_and_both_tabs_render() {
-    let mut app = App::new(Config::default());
+    let mut app = new_app();
     // 清理项扫描完成 + 磁盘信息到位（分析页全量遍历 home 较慢，只验证增量渲染）
     assert!(wait_until(&mut app, |a| a.scan_done && a.disk.is_some(), Duration::from_secs(60)));
     assert!(!app.targets.is_empty());
@@ -76,7 +85,7 @@ fn startup_scan_and_both_tabs_render() {
 
 #[test]
 fn dry_run_full_flow_deletes_nothing() {
-    let mut app = App::new(Config::default());
+    let mut app = new_app();
     assert!(app.dry_run, "默认必须是预览模式");
     assert!(wait_until(&mut app, |a| a.scan_done, Duration::from_secs(60)));
 
@@ -127,7 +136,7 @@ fn dry_run_full_flow_deletes_nothing() {
 
 #[test]
 fn theme_picker_preview_and_apply() {
-    let mut app = App::new(Config::default());
+    let mut app = new_app();
     let original = app.theme_idx;
 
     handle_key(&mut app, ch('t'));
@@ -152,7 +161,7 @@ fn theme_picker_preview_and_apply() {
 
 #[test]
 fn help_and_cancel_modal() {
-    let mut app = App::new(Config::default());
+    let mut app = new_app();
     handle_key(&mut app, ch('?'));
     assert!(matches!(app.modal, Modal::Help));
     let text = render(&app);
@@ -160,4 +169,51 @@ fn help_and_cancel_modal() {
     assert!(text.contains("Space"));
     handle_key(&mut app, kc(KeyCode::Esc));
     assert!(matches!(app.modal, Modal::None));
+}
+
+#[test]
+fn splash_shows_banner_and_any_key_skips() {
+    let mut app = App::new(Config::default());
+    assert!(app.splash);
+    let text = render(&app);
+    assert!(text.contains("██████╗"), "PLECO 横幅缺失");
+    assert!(text.contains(env!("CARGO_PKG_VERSION")), "版本号缺失");
+    assert!(text.contains("按任意键进入"), "提示缺失");
+
+    // splash 期间按 q 只进入主界面，不退出
+    handle_key(&mut app, ch('q'));
+    assert!(!app.splash);
+    assert!(!app.should_quit);
+    let text = render(&app);
+    assert!(text.contains("目录占用"), "跳过后应进入分析页");
+}
+
+#[test]
+fn dashboard_renders_history_stats() {
+    let mut app = new_app();
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    app.history = pleco::history::Stats {
+        total_freed: 3 * 1024 * 1024 * 1024,
+        count: 5,
+        last_ts: Some(now - 3600),
+        recent: vec![100, 200, 300, 400, 500, 600, 700, 800],
+    };
+    let text = render(&app);
+    assert!(text.contains("清理仪表盘"), "仪表盘缺失");
+    assert!(text.contains("累计释放"), "统计行缺失");
+    assert!(text.contains("3.0 GB"), "累计释放数值错误");
+    assert!(text.contains("清理 5 次"), "清理次数错误");
+    assert!(text.contains("1 小时前"), "上次清理时间错误");
+    assert!(text.contains("⣿"), "sparkline 缺失");
+}
+
+#[test]
+fn dashboard_empty_state() {
+    let mut app = new_app();
+    app.history = pleco::history::Stats::default();
+    let text = render(&app);
+    assert!(text.contains("暂无真实清理记录"), "空状态提示缺失");
 }

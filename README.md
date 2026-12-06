@@ -17,9 +17,12 @@ English | [简体中文](README.zh-CN.md)
 
 ## Features
 
+- **Splash screen**: PLECO ASCII banner with live scan progress on startup; press any key to enter
 - **Analyze tab**: disk usage overview, home directory ranking with proportion bars, top 10 large files (>100 MB)
+- **Cleanup dashboard**: cumulative freed space, clean count, last-clean time, and a braille sparkline of the last 8 real cleans
 - **Clean tab**: checkable cleanup targets, background size scanning, live progress bar
 - **Preview mode**: dry-run by default — count only, delete nothing until you confirm
+- **Cleanup history**: every real clean is appended to `~/.local/share/pleco/history.jsonl`; dry-runs are never counted
 - **7 built-in themes**: Dark / Light / Dracula / Nord / Gruvbox / Catppuccin (Mocha) / ANSI-16 fallback; live preview with `t`, auto-saved
 - **Separate platform logic**: macOS and Linux cleanup targets are implemented independently and selected at compile time
 
@@ -53,6 +56,8 @@ Requires Rust 1.75+. On macOS you can also double-click `pleco.command` to launc
 
 ## Usage
 
+On startup a splash screen shows the scan progress — press any key to enter the main interface.
+
 | Key | Action |
 |---|---|
 | `1` / `2` / `Tab` | Switch Analyze / Clean tab |
@@ -84,6 +89,8 @@ theme = "Catppuccin"
 dry_run = true
 skip_recent_hours = 24
 ```
+
+Cleanup history lives in `~/.local/share/pleco/history.jsonl` (one JSON record per line).
 
 ## Development
 

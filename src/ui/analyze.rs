@@ -13,8 +13,10 @@ const BAR_WIDTH: usize = 16;
 
 pub fn draw(f: &mut Frame, app: &App, area: Rect) {
     let theme = app.theme();
+    let outer = Layout::vertical([Constraint::Length(4), Constraint::Min(0)]).split(area);
+    draw_dashboard(f, app, outer[0]);
     let chunks = Layout::vertical([Constraint::Percentage(60), Constraint::Percentage(40)])
-        .split(area);
+        .split(outer[1]);
 
     // 目录占用
     let title = if app.analyze_done {
@@ -101,4 +103,75 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) {
             .collect()
     };
     f.render_widget(Paragraph::new(lines).block(block), chunks[1]);
+}
+
+/// 清理仪表盘：累计统计 + 近 8 次真实清理的 braille 趋势图。
+fn draw_dashboard(f: &mut Frame, app: &App, area: Rect) {
+    let theme = app.theme();
+    let block = Block::bordered()
+        .title("清理仪表盘")
+        .border_style(Style::default().fg(theme.muted))
+        .style(Style::default().bg(theme.bg));
+    let s = &app.history;
+    let lines: Vec<Line> = if s.count == 0 {
+        vec![Line::styled(
+            "暂无真实清理记录 · 完成一次清理后这里会显示统计与趋势",
+            Style::default().fg(theme.muted),
+        )]
+    } else {
+        let last = s.last_ts.map(ago).unwrap_or_else(|| "未知".into());
+        vec![
+            Line::from(vec![
+                Span::styled("累计释放 ", Style::default().fg(theme.muted)),
+                Span::styled(
+                    human(s.total_freed),
+                    Style::default().fg(theme.accent).add_modifier(Modifier::BOLD),
+                ),
+                Span::styled(
+                    format!(" · 清理 {} 次 · 上次 {}", s.count, last),
+                    Style::default().fg(theme.fg),
+                ),
+            ]),
+            Line::from(vec![
+                Span::styled("近 8 次 ", Style::default().fg(theme.muted)),
+                Span::styled(sparkline(&s.recent), Style::default().fg(theme.accent)),
+                Span::styled(
+                    format!("  峰值 {}", human(s.recent.iter().copied().max().unwrap_or(0))),
+                    Style::default().fg(theme.muted),
+                ),
+            ]),
+        ]
+    };
+    f.render_widget(Paragraph::new(lines).block(block), area);
+}
+
+/// braille 迷你趋势图：每个值一列，按相对高度取 8 级点阵。
+fn sparkline(values: &[u64]) -> String {
+    const LEVELS: [char; 9] = [' ', '⡀', '⡄', '⡆', '⡇', '⣇', '⣧', '⣷', '⣿'];
+    let max = values.iter().copied().max().unwrap_or(0).max(1);
+    values
+        .iter()
+        .map(|&v| {
+            let level = ((v as f64 / max as f64) * 8.0).round() as usize;
+            LEVELS[level.min(8)]
+        })
+        .collect()
+}
+
+/// 相对时间：刚刚 / N 分钟前 / N 小时前 / N 天前。
+fn ago(ts: u64) -> String {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(ts);
+    let d = now.saturating_sub(ts);
+    if d < 60 {
+        "刚刚".into()
+    } else if d < 3600 {
+        format!("{} 分钟前", d / 60)
+    } else if d < 86400 {
+        format!("{} 小时前", d / 3600)
+    } else {
+        format!("{} 天前", d / 86400)
+    }
 }

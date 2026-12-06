@@ -14,6 +14,12 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
         return;
     }
 
+    // 启动页：任意键进入主界面（Ctrl+C 仍可退出）
+    if app.splash {
+        app.splash = false;
+        return;
+    }
+
     // 清理进行中：只允许取消
     if app.cleaning {
         match key.code {

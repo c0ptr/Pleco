@@ -8,6 +8,7 @@ pub mod app;
 pub mod cleaner;
 pub mod config;
 pub mod event;
+pub mod history;
 pub mod theme;
 pub mod ui;
 pub mod util;
