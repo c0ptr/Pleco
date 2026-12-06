@@ -39,6 +39,15 @@
 
 ## 安装
 
+**Homebrew（macOS / Linuxbrew）**：
+
+```bash
+brew tap c0ptr/pleco https://github.com/c0ptr/Pleco
+brew install c0ptr/pleco/pleco
+```
+
+**从源码构建**：
+
 ```bash
 git clone https://github.com/c0ptr/Pleco.git
 cd Pleco
