@@ -1,0 +1,24 @@
+[package]
+name = "pleco"
+version = "0.1.0"
+edition = "2021"
+authors = ["c0ptr"]
+description = "Pleco — macOS / Linux 终端清理工具"
+
+[dependencies]
+ratatui = "0.29"
+crossterm = "0.28"
+walkdir = "2"
+dirs = "5"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+libc = "0.2"
+anyhow = "1"
+unicode-width = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = true
+strip = true
