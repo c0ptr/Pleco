@@ -54,18 +54,17 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) {
                     ),
                     Span::styled(
                         pad(&d.name, 16),
-                        Style::default().fg(theme.fg).add_modifier(if cursor {
-                            Modifier::BOLD
-                        } else {
-                            Modifier::empty()
-                        }),
+                        Style::default().fg(theme.fg).add_modifier(Modifier::BOLD),
                     ),
                     Span::styled("█".repeat(n), Style::default().fg(theme.accent)),
                     Span::styled(
                         "░".repeat(BAR_WIDTH - n),
                         Style::default().fg(theme.muted),
                     ),
-                    Span::styled(format!(" {}", human(d.size)), Style::default().fg(theme.fg)),
+                    Span::styled(
+                        format!(" {}", human(d.size)),
+                        Style::default().fg(theme.fg).add_modifier(Modifier::BOLD),
+                    ),
                 ]))
             })
             .collect();
@@ -95,7 +94,7 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) {
                     Span::styled(pad(&human(lf.size), 10), Style::default().fg(theme.accent)),
                     Span::styled(
                         truncate(&lf.path, inner_w),
-                        Style::default().fg(theme.muted),
+                        Style::default().fg(theme.fg),
                     ),
                 ])
             })

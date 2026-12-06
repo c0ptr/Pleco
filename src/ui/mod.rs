@@ -141,7 +141,7 @@ fn draw_footer(f: &mut Frame, app: &App, area: Rect) {
         "1/2 切换 · ↑↓ 移动 · Space 勾选 · a 全选 · Enter 清理 · d 预览 · r 重扫 · t 主题 · ? 帮助 · q 退出"
     };
     f.render_widget(
-        Paragraph::new(keys).style(Style::default().fg(theme.muted)),
+        Paragraph::new(keys).style(Style::default().fg(theme.fg)),
         area,
     );
 }

@@ -70,11 +70,7 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) {
                     ),
                     Span::styled(
                         pad(&t.name, 18),
-                        Style::default().fg(theme.fg).add_modifier(if cursor {
-                            Modifier::BOLD
-                        } else {
-                            Modifier::empty()
-                        }),
+                        Style::default().fg(theme.fg).add_modifier(Modifier::BOLD),
                     ),
                     Span::styled(
                         pad(&truncate(&t.desc, desc_w), desc_w),
@@ -82,7 +78,7 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) {
                     ),
                     Span::styled(
                         format!(" {} ", pad_left(&size_str, 10)),
-                        Style::default().fg(size_color),
+                        Style::default().fg(size_color).add_modifier(Modifier::BOLD),
                     ),
                     Span::styled(tag, Style::default().fg(tag_color)),
                 ]))
